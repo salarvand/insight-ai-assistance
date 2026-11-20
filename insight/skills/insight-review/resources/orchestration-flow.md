@@ -1,33 +1,27 @@
-# Insight 5-Phase Review Orchestration Flow
+# Insight Diff-to-Plan Audit Orchestration Flow
 
-Insight coordinates a 5-phase review pipeline executed by independent subagents with fresh context:
+Insight coordinates a 4-lens parallel audit streamed entirely in memory into a single comprehensive report:
 
 ```mermaid
 flowchart TD
-    Doc["Target Design Document"] --> S1["Stage 1: Initial Zoom Out"]
-    S1 --> S2["Stage 2: Comprehension Test"]
-    S2 --> S3["Stage 3: Design Critique"]
-    S3 --> S4["Stage 4: Intermediate Zoom Out"]
-    S4 --> S5["Stage 5: Implementation Readiness"]
-    S5 --> S6["Stage 6: Consolidated Synthesis"]
+    Git["Git Working Tree / Branch Diff"] --> Extract["Diff Normalizer & AST Chunker"]
+    Plan[".insight/features/<id>/plan.md"] --> Extract
 
-    subgraph S3_Parallel["Stage 3 Parallel Reviewers"]
-        S3_1["insight-design-critic"]
-        S3_2["insight-structural-reviewer"]
-        S3_3["insight-style-reviewer"]
-    end
-    S3 --> S3_1 & S3_2 & S3_3
+    Extract --> Auditing["Parallel In-Memory Audit Lenses"]
 
-    subgraph S5_Parallel["Stage 5 Parallel Reviewers"]
-        S5_1["insight-readiness-reviewer"]
-        S5_2["insight-structural-reviewer"]
-        S5_3["insight-style-reviewer"]
+    subgraph Auditing["4 Parallel In-Memory Lenses (Zero Disk I/O)"]
+        L1["insight-spec-auditor<br/>([REQ-xx] & Scope Creep)"]
+        L2["insight-architecture-auditor<br/>([ARCH-xx] & Boundaries)"]
+        L3["insight-security-auditor<br/>(Secrets & Injection)"]
+        L4["insight-clean-code-auditor<br/>(Conventions & Standards)"]
     end
-    S5 --> S5_1 & S5_2 & S5_3
+
+    L1 & L2 & L3 & L4 --> Gate["Consensus Challenge Gate<br/>(Refute False-Positive Blockers)"]
+    Gate --> Synth["insight-report-synthesizer"]
+    Synth --> Report[".insight/features/<id>/review_report.md<br/>(Single Comprehensive Report)"]
 ```
 
-## Stage Rules
-
-1. **Isolation**: Each stage must execute with strict focus on its assigned scope and standard.
-2. **Context Passing**: Later stages receive the findings of earlier stages to prevent repeating identical findings and enable mid-flight recalibration (Stage 4).
-3. **Traceability**: All consolidated tasks link back to specific stage findings.
+## Guarantees
+1. **Zero Intermediate Disk Bloat**: Evaluators stream results in memory; no stage markdown files are written.
+2. **Deterministic Output**: Exactly one report is generated at `.insight/features/<id>/review_report.md`.
+3. **Living Micro-Patch Support**: Legitimate drift produces an inline patch proposal for one-command acceptance.

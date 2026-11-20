@@ -1,15 +1,15 @@
 {
   "name": "insight",
   "displayName": "Insight: Code Governance & Specification Lifecycle",
-  "description": "Autonomous code governance platform with EGM-based 5-phase design review and grounded plan synthesis. Provides /insight-plan for spec-to-plan workflows and /insight-review for multi-lens design document reviews.",
-  "version": "0.1.0",
+  "description": "Autonomous code governance platform with specification-grounded plan synthesis and single-report diff-to-plan audit. Provides /insight-plan for spec-to-plan workflows and /insight-review for comprehensive code diff divergence audits against approved plans.",
+  "version": "0.2.0",
   "author": {
     "name": "salarvand"
   },
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "/insight-plan Synthesize an implementation plan from specs",
-    "/insight-review Review the design document",
-    "Show me the Insight governance lifecycle and review phases"
+    "/insight-review Audit code diff against approved feature plan",
+    "Show me the Insight governance lifecycle and diff audit findings"
   ]
 }

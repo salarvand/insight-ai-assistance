@@ -1,76 +1,61 @@
 ---
 name: insight-review
 description: >-
-  Execute the full 5-phase EGM design review pipeline on a design document or plan.
-  Spawns independent reviewer subagents across Initial Zoom Out, Comprehension,
-  Design Critique, Intermediate Zoom Out, and Implementation Readiness, then generates
-  a consolidated remediation report with complete traceability.
+  Audit code implementation diffs against an approved feature plan. Slices git diffs,
+  runs 4 parallel in-memory evaluation lenses (Spec Compliance, Architecture Boundaries,
+  Security & Secrets, Clean Code), and generates strictly ONE comprehensive audit report
+  under .insight/features/<id>/review_report.md.
 ---
 
-# Insight EGM 5-Phase Review Runbook
+# Insight Diff-to-Plan Review Runbook
 
-Use this skill when the user runs `/insight-review` or asks to review a specification, design draft, plan, or architecture document.
+Use this skill when the user runs `/insight-review` or asks to audit code changes against a plan, check diff divergence, or verify merge readiness.
 
-## 1. Target Document Identification
-- If target path passed explicitly in user prompt, use it.
-- Otherwise, inspect `.insight/features/` or the current workspace for candidate design documents:
-  - Check `.insight/features/<id>/plan.md`
-  - Check `docs/designs/*.md`
-  - Check root `design_draft.md` or similar files
-- If multiple candidates exist and none is specified, prompt the user with `ask_question`.
-- Resolve destination directory: `.insight/features/<feature-id>/reviews/` (create if needed, falling back to workspace root if no feature capsule exists).
+## 1. Feature Capsule & Diff Extraction
+1. **Locate Feature Capsule**:
+   - Resolve `<feature-id>` from prompt, or infer from current git branch (e.g. `feature/order-settlement` -> `order-settlement`).
+   - Verify `.insight/features/<feature-id>/plan.md` exists and contains `status: "approved"`.
+   - If not found or not approved, notify the user to run `/insight-plan` first.
+2. **Extract Git Diff**:
+   - Capture uncommitted working tree diff: `git diff HEAD`.
+   - If empty, capture branch diff against base: `git diff origin/main...HEAD` (or current base branch).
+   - If no code changes exist, exit early informing the user that no diff is available to audit.
+   - Filter out lockfiles, build artifacts, and vendor directories matching `.insightignore` or standard ignores.
 
-## 2. Review Pipeline Execution
+## 2. In-Memory Parallel Multi-Lens Audit
+Evaluate the diff against `plan.md` and repository standards in memory (producing **ZERO intermediate .md files**):
 
-Execute the 5 review stages sequentially, running subagent lenses in parallel within stages:
+1. **Spec Compliance Lens (`insight-spec-auditor`)**:
+   - Compare modified functions and classes against `## 1. Requirements Matrix` (`[REQ-xx]`).
+   - Flag planned requirements missing from the code (🔴 Blocker).
+   - Flag coded functionality outside `## 2. In-Scope Modules` or matching `## 3. Scope Guard` (🟡 Major or 🔴 Blocker scope creep).
+2. **Architecture Boundaries Lens (`insight-architecture-auditor`)**:
+   - Verify all import statements and module calls against `## 4. Architectural Invariants` (`[ARCH-xx]`) and `.insight/architecture/boundaries.json`.
+   - Flag forbidden layer bypasses or direct cross-boundary database queries.
+3. **Security & Secrets Lens (`insight-security-auditor`)**:
+   - Scan diff for committed API keys, tokens, hardcoded secrets, SQL injections, or unvalidated inputs.
+4. **Clean Code & Conventions Lens (`insight-clean-code-auditor`)**:
+   - Audit changes against `.insight/standards/coding-conventions.md` and repository style guidelines.
 
-### Stage 1: Initial Zoom Out
-- **Agents**: Delegate to `insight-zoom-out-reviewer` (with inventive catalyst principles).
-- **Scope**: Full target document.
-- **Rubric**: [zoom-out-standard.md](./resources/review-standards/zoom-out-standard.md).
-- **Output**: `<reviews-dir>/zoom_out_report.md`.
+## 3. Consensus Challenge for Blockers
+- For any finding flagged as 🔴 Blocker, run an adversarial refutation check:
+  - If verifiable AST evidence refutes the blocker, demote to 🟡 Major or discard.
+  - If ambiguous, retain as 🔴 Blocker and tag as `Needs Human Verification`.
 
-### Stage 2: Comprehension Test
-- **Agents**: Delegate to `insight-comprehension-reviewer`.
-- **Scope**: Full target document, splitting feature range and detailed implementation range.
-- **Rubric**: [comprehension-standard.md](./resources/review-standards/comprehension-standard.md).
-- **Output**: `<reviews-dir>/comprehension_report.md`.
+## 4. Single Report Generation
+Synthesize findings into strictly ONE file using [review-report-template.md](./resources/report-templates/review-report-template.md):
+- Destination: `.insight/features/<feature-id>/review_report.md`
+- Sections:
+  1. Executive Summary & Verdict (`PASSED`, `BLOCKED`, `WARNING`).
+  2. Requirements Coverage Matrix (`[REQ-xx]` -> Implemented / Partial / Missing).
+  3. Scope Guard & Drift Analysis (Unplanned files or APIs).
+  4. Architectural Invariants Compliance (`[ARCH-xx]`).
+  5. Security & Code Quality Findings.
+  6. Actionable Remediation Tasks (Prioritized by Blocker -> Major -> Nit).
+  7. Living Micro-Patch Diff (Optional: if legitimate drift detected, suggest `plan.patch.md`).
 
-### Stage 3: Design Critique
-- **Agents**: Run 3 lenses in parallel:
-  - `insight-design-critic` (system architecture, boundary isolation, security, non-functional requirements)
-  - `insight-structural-reviewer` (formatting, heading hierarchy, template symmetry, state machine edges)
-  - `insight-style-reviewer` (technical copy editing, clarity, brevity)
-- **Scope**: Feature specification range (Sections 1 through 4 / non-implementation details).
-- **Rubric**: [feature-spec-standard.md](./resources/review-standards/feature-spec-standard.md).
-- **Output**: `<reviews-dir>/critic_report.md`.
-
-### Stage 4: Intermediate Zoom Out
-- **Agents**: Delegate to `insight-zoom-out-reviewer`.
-- **Input**: Full document plus findings from Stages 1–3.
-- **Focus**: YAGNI recalibration, evaluating whether proposed stage 1-3 remediations introduce excessive bloat or over-engineering.
-- **Output**: `<reviews-dir>/intermediate_zoom_out_report.md`.
-
-### Stage 5: Implementation Readiness
-- **Agents**: Run in parallel:
-  - `insight-readiness-reviewer` (pragmatic tech lead: exhaustive file list, build/test commands, phased milestones)
-  - `insight-structural-reviewer` (schema definitions, verification command consistency)
-  - `insight-style-reviewer` (brevity, clear instructions)
-- **Scope**: Detailed implementation plan range.
-- **Rubric**: [implementation-readiness-standard.md](./resources/review-standards/implementation-readiness-standard.md).
-- **Output**: `<reviews-dir>/implementation_readiness_report.md`.
-
-### Stage 6: Consolidated Synthesis
-- **Agents**: Delegate to `insight-report-synthesizer`.
-- **Input**: All 5 phase reports generated in stages 1–5.
-- **Action**:
-  - Deduplicate and normalize findings into:
-    - 🔴 **Blocker Remediation Tasks**
-    - 🟡 **Major Remediation Tasks**
-    - 🟢 **Nit Cleanup Tasks**
-  - Build cross-stage Traceability Matrix linking tasks to stage findings.
-- **Output**: `<reviews-dir>/consolidated_review_report.md`.
-
-## 3. Reporting & Completion
-- Present a concise completion summary listing the blocker and major counts, linking directly to the generated `consolidated_review_report.md`.
-- Provide the user with immediate, prioritized next steps.
+## 5. Summary Output
+Provide a concise summary:
+- Final verdict and count of 🔴 Blockers, 🟡 Majors, 🟢 Nits.
+- Direct file link: `[review_report.md](file:///<absolute-path-to-review_report.md>)`.
+- Immediate next step to resolve blockers or proceed with merge.

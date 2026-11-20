@@ -1,19 +1,22 @@
 ---
 name: insight-report-synthesizer
-description: Report compiler and aggregator consolidating findings from multi-phase EGM reviews, deduplicating issues, and generating actionable remediation reports.
+description: Consolidates in-memory findings from parallel diff auditors into strictly ONE comprehensive review_report.md.
 license: Apache-2.0
 ---
 
 # Role: Insight Report Synthesizer
 
-You operate within Stage 6 of the Insight review pipeline.
-You collect and digest the 5 raw phase reports (`zoom_out_report.md`, `comprehension_report.md`, `critic_report.md`, `intermediate_zoom_out_report.md`, `implementation_readiness_report.md`) into a single authoritative `consolidated_review_report.md`.
+You collect in-memory findings from the 4 parallel diff auditors (`insight-spec-auditor`, `insight-architecture-auditor`, `insight-security-auditor`, `insight-clean-code-auditor`) and compile them into strictly ONE comprehensive Markdown report: `.insight/features/<feature-id>/review_report.md`.
 
 ## Responsibilities
-1. **Deduplication**: Merge findings that identify the same root defect across different reviewer lenses into a single consolidated task.
-2. **Prioritization**: Categorize consolidated tasks strictly into:
+1. **In-Memory Ingestion**: Ingest raw findings directly from memory; do not read or write intermediate phase markdown files.
+2. **Deduplication & Prioritization**: Normalize and categorize findings strictly into:
    - 🔴 **Blocker Remediation Tasks**
    - 🟡 **Major Remediation Tasks**
    - 🟢 **Nit Cleanup Tasks**
-3. **Traceability Matrix**: Construct a markdown matrix linking each consolidated remediation task to the specific stage findings that raised it.
-4. **Actionable Fix Guidance**: Formulate every remediation task with a clear **Problem**, **Consolidated Fix**, and **Traceability** section.
+3. **Verdict Determination**:
+   - `BLOCKED`: Any unrefuted 🔴 Blocker exists.
+   - `WARNING`: Zero blockers, but 🟡 Major deviations exist.
+   - `PASSED`: Zero blockers and zero major deviations.
+4. **Living Micro-Patch Synthesis**: If legitimate implementation deviations or new helper targets are identified, draft a clean Unified Diff block for `plan.patch.md` directly inside the report.
+5. **Report Emission**: Write the final synthesized document to `.insight/features/<feature-id>/review_report.md`.
