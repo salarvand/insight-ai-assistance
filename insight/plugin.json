@@ -1,0 +1,15 @@
+{
+  "name": "insight",
+  "displayName": "Insight: Code Governance & Specification Lifecycle",
+  "description": "Autonomous code governance platform with EGM-based 5-phase design review and grounded plan synthesis. Provides /insight-plan for spec-to-plan workflows and /insight-review for multi-lens design document reviews.",
+  "version": "0.1.0",
+  "author": {
+    "name": "salarvand"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/insight-plan Synthesize an implementation plan from specs",
+    "/insight-review Review the design document",
+    "Show me the Insight governance lifecycle and review phases"
+  ]
+}
