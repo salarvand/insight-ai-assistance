@@ -4,31 +4,20 @@ Every feature managed by Insight lives in its own dedicated capsule under `.insi
 
 ```text
 .insight/features/<feature-id>/
-├── spec.md                   # Ingested and normalized requirements
-├── plan.md                   # Grounded, machine-validated implementation plan contract
-├── pre-validation.json       # Multi-lens pre-flight verdicts and blocker status
-├── manifest.json             # Cryptographic SHA-256 hashes, approval sign-off, and audit trail
-├── plan.patch.md             # (Optional) Living micro-patch proposing legitimate plan adjustments
-└── reviews/                  # (Optional) Design review reports generated via /insight-review
-    ├── zoom_out_report.md
-    ├── comprehension_report.md
-    ├── critic_report.md
-    ├── intermediate_zoom_out_report.md
-    ├── implementation_readiness_report.md
-    └── consolidated_review_report.md
+├── plan.md                   # Single comprehensive implementation plan contract & executable prompt
+├── review.md                 # Single comprehensive diff-to-plan audit report & remediation prompt
+└── plan.patch.md             # (Optional) Living micro-patch proposing legitimate plan adjustments
 ```
 
-## Schema References
+## Structure Overview
 
-- `manifest.json`:
-```json
-{
-  "feature_id": "<feature-id>",
-  "spec_hash": "<sha256-of-spec.md>",
-  "plan_hash": "<sha256-of-plan.md-body-excluding-frontmatter>",
-  "status": "approved",
-  "approved_by": "<author-handle>",
-  "approved_at": "<iso8601-timestamp>",
-  "commit_sha": "<git-sha-at-approval>"
-}
-```
+1. **`plan.md`**:
+   - The authoritative source of truth for the feature lifecycle.
+   - Pure Markdown formatting (zero YAML frontmatter).
+   - Integrates normalized requirements, bootstrap codebase grounding, concrete targets, architectural invariants, pre-validation audit verdicts, sign-off status, and an Executable Agent Prompt Block.
+   - Eliminates legacy sidecar files (`manifest.json`, `pre-validation.json`, `spec.md`).
+
+2. **`review.md`**:
+   - Generated during `/insight-review` after code diffs are evaluated in-memory.
+   - Consolidates all 4 lens findings into strictly one comprehensive report.
+   - Concludes with an Executable Agent Prompt Block directing downstream remediation agents to resolve blockers or complete pending tasks.

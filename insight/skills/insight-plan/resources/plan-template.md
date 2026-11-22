@@ -1,30 +1,79 @@
----
-insight_schema: "1.0.0"
-feature_id: "<feature-id>"
-standards_version: "1.0.0"
-source: "<jira-key-or-doc-path>"
-spec_hash: "<sha256-digest-of-spec>"
-status: "draft"
----
-
 # Feature Implementation Plan: <Feature Title>
 
-## 1. Requirements Matrix
+* **Feature ID**: `<feature-id>`
+* **Status**: `Draft` | `Approved`
+* **Author / Approver**: `<author-handle>`
+* **Last Updated**: `<iso-8601-timestamp>`
+* **Specification Source**: `<doc-path-or-jira-key>`
+
+---
+
+## 1. Executive Summary & Raw Requirements
+<Ingested and normalized specification text and context>
+
+## 2. Requirements Matrix
 * **[REQ-01]**: <Atomic, unambiguous requirement statement>
 * **[REQ-02]**: <Atomic, unambiguous requirement statement>
 
-## 2. In-Scope Modules & File Targets
+## 3. Architecture Grounding & Bootstrap Insights
+* **Module Boundaries**: <Identified boundaries from .insight/bootstrap/>
+* **Shared Patterns & Reusable Services**: <Existing services/utilities reused>
+
+## 4. In-Scope Modules & File Targets
 * `<file-path-1>` (Create: <purpose>)
 * `<file-path-2>` (Modify: <changes required>)
 
-## 3. Explicit Out-of-Scope (Scope Guard)
+## 5. Explicit Out-of-Scope (Scope Guard)
 * <Excluded component or edge case 1>
 * <Excluded component or edge case 2>
 
-## 4. Architectural Invariants
+## 6. Architectural Invariants
 * **[ARCH-01]**: <Mandatory architectural constraint or forbidden pattern>
 * **[ARCH-02]**: <Boundary rule, e.g. layer encapsulation>
 
-## 5. Verification & Test Plan
+## 7. Multi-Lens Pre-Validation Verdicts
+| Lens | Status | Findings / Remediation |
+| :--- | :--- | :--- |
+| **Implementation Readiness** | PASSED | Concrete file targets and test commands verified |
+| **Codebase Details** | PASSED | Module boundaries and existing symbols verified |
+| **Structural Design** | PASSED | Layer encapsulation and invariants respected |
+
+## 8. Verification & Test Plan
 * **Unit Tests**: `<test-path>` verifying `<criteria>`
 * **Integration Tests**: `<test-command>`
+
+## 9. Approval & Sign-Off Record
+* **Sign-Off Status**: `Approved`
+* **Approved By**: `<approver>`
+* **Approval Date**: `<iso-8601-timestamp>`
+
+---
+
+## 10. Executable Agent Prompt Block
+
+````markdown
+```markdown
+You are an expert autonomous software engineer assigned to implement feature `<feature-id>`.
+
+### Context & Objectives
+Implement the feature according to the specification and architectural boundaries established in this plan.
+
+### Targeted Files
+* Create: `<file-path-1>`
+* Modify: `<file-path-2>`
+
+### Requirements Checklist
+- [ ] **[REQ-01]**: <Requirement statement>
+- [ ] **[REQ-02]**: <Requirement statement>
+
+### Architectural Invariants
+- **[ARCH-01]**: <Constraint>
+- **[ARCH-02]**: <Constraint>
+
+### Execution Instructions
+1. Inspect existing interfaces in `<file-path-2>`.
+2. Implement changes following repository patterns.
+3. Run verification suite: `<test-command>`.
+4. Ensure zero regressions and all tests pass before completing.
+```
+````

@@ -18,10 +18,11 @@ flowchart TD
 
     L1 & L2 & L3 & L4 --> Gate["Consensus Challenge Gate<br/>(Refute False-Positive Blockers)"]
     Gate --> Synth["insight-report-synthesizer"]
-    Synth --> Report[".insight/features/<id>/review_report.md<br/>(Single Comprehensive Report)"]
+    Synth --> Report[".insight/features/<id>/review.md<br/>(Single Comprehensive Report & Agent Prompt)"]
 ```
 
 ## Guarantees
 1. **Zero Intermediate Disk Bloat**: Evaluators stream results in memory; no stage markdown files are written.
-2. **Deterministic Output**: Exactly one report is generated at `.insight/features/<id>/review_report.md`.
-3. **Living Micro-Patch Support**: Legitimate drift produces an inline patch proposal for one-command acceptance.
+2. **Deterministic Output**: Exactly one report is generated at `.insight/features/<id>/review.md`.
+3. **Executable Remediation**: Report concludes with a copy-pasteable Executable Agent Prompt Block ready for downstream implementation agents.
+4. **Living Micro-Patch Support**: Legitimate drift produces an inline patch proposal for one-command acceptance.

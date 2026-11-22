@@ -37,7 +37,22 @@ Each generated file is a comprehensive architecture dossier establishing formal 
 
 ## Workflow
 
-### Step 0: Ecosystem & Verification Discovery
+### Step 0: Scope Grill-Me Gate (Interactive Scope Probing)
+
+1.  If executing as root orchestrator (`is_worker` is `false` or unset) and the target `path` was not explicitly supplied:
+    *   Inspect top-level directories of the workspace (filtering out `.git`, `node_modules`, `dist`, `build`, `.insight`).
+    *   Prompt the user using the `ask_question` tool:
+        *   `question`: "Which solution parts or directories would you like to bootstrap into architecture dossiers?"
+        *   `options`:
+            *   `"(Recommended) Entire codebase (all solution parts)"`
+            *   `<List discovered top-level source folders, e.g. src/, backend/, lib/>`
+            *   `"Specify a custom relative path"`
+    *   If the user selects the recommended option or specifies no specific subdirectories, default to the entire solution root (`path: "."`).
+    *   If the user selects a specific subdirectory or enters a custom path, set `path` to the selected target.
+
+---
+
+### Step 1: Ecosystem & Verification Discovery
 
 1.  Inspect the repository root and target path for build and package manifests:
     *   Node.js / TypeScript: `package.json` -> `npm test` (or `pnpm test` / `yarn test`)
@@ -51,15 +66,15 @@ Each generated file is a comprehensive architecture dossier establishing formal 
 
 ---
 
-### Step 1: Startup Branching Control
+### Step 2: Startup Branching Control
 
 1.  Check the `is_worker` input parameter.
 2.  If `is_worker` is `true`, jump directly to **Step 4: Sub-Orchestrator Worker Flow** for the assigned `sub_tree_root`.
-3.  If `is_worker` is `false` or unset, proceed as Root Orchestrator to **Step 2: Scoping & Safety Gate**.
+3.  If `is_worker` is `false` or unset, proceed as Root Orchestrator to **Step 3: Scoping & Safety Gate**.
 
 ---
 
-### Step 2: Scoping & Safety Gate (Root Orchestrator)
+### Step 3: Scoping & Safety Gate (Root Orchestrator)
 
 1.  **Incremental BFS Discovery**: Map the target `path` tree level-by-level (BFS):
     *   Ignore hidden/system directories (`.git`, `.antigravity`, `node_modules`, `venv`, `dist`, `build`, `.insight`).
@@ -77,26 +92,26 @@ Each generated file is a comprehensive architecture dossier establishing formal 
     *   Exclude test-only directories (`tests/`, `testdata/`, `__tests__/`).
     *   Retain intermediate directories only if they contain child directories with source code.
 
-4.  Proceed to **Step 3: Execution Strategy Selection**.
+4.  Proceed to **Step 4: Execution Strategy Selection**.
 
 ---
 
-### Step 3: Execution Strategy Selection (Root Orchestrator)
+### Step 4: Execution Strategy Selection (Root Orchestrator)
 
 1.  **Direct Execution (Pruned Directory Count <= 5)**:
     *   Execute bottom-up documentation directly in the current thread.
-    *   Jump to **Step 4: Sub-Orchestrator Worker Flow**, then proceed to **Step 5: Root Compilation & Termination**.
+    *   Jump to **Step 5: Sub-Orchestrator Worker Flow**, then proceed to **Step 6: Root Compilation & Termination**.
 
 2.  **Parallel Subagent Swarm (Pruned Directory Count > 5)**:
     *   Partition the discovered directories into 3–4 balanced subtree branches.
     *   For each partition root, spawn a subagent:
         *   Subagent Type: `insight-bootstrap-orchestrator` (or `self`)
         *   Prompt: "Run insight-bootstrap with path=`[path]`, is_worker=true, sub_tree_root=`[partition_root]`, output_dir=`[output_dir]`."
-    *   Wait for subagent payloads and proceed to **Step 5: Root Compilation & Termination**.
+    *   Wait for subagent payloads and proceed to **Step 6: Root Compilation & Termination**.
 
 ---
 
-### Step 4: Sub-Orchestrator Worker Flow
+### Step 5: Sub-Orchestrator Worker Flow
 
 1.  **Post-Order Traversal**: Process the assigned subtree in post-order (deepest leaves first). For each directory `D`:
     *   Calculate its mirrored destination path:
@@ -127,7 +142,7 @@ Each generated file is a comprehensive architecture dossier establishing formal 
 
 ---
 
-### Step 5: Root Compilation & Termination (Root Orchestrator)
+### Step 6: Root Compilation & Termination (Root Orchestrator)
 
 1.  **Intermediate Blueprint Generation**:
     *   For any intermediate directories in the hierarchy, write an intermediate dossier to `.insight/bootstrap/<rel_path>/README.md` summarizing and linking its child mirrored contracts.

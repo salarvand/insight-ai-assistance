@@ -1,7 +1,6 @@
-# Diff-to-Plan Review Report: <Feature Name>
+# Diff-to-Plan Review: <Feature Name>
 
 * **Feature ID:** `<feature-id>`
-* **Target Plan Hash:** `<plan-hash>`
 * **Diff Range / Commit:** `<head-sha-or-working-tree>`
 * **Audit Timestamp:** `<iso-8601-timestamp>`
 * **Overall Verdict:** **<PASSED | BLOCKED | WARNING>**
@@ -73,7 +72,38 @@
 --- .insight/features/<feature-id>/plan.md
 +++ .insight/features/<feature-id>/plan.md
 @@ -15,4 +15,6 @@
- ## 2. In-Scope Modules & File Targets
+ ## 4. In-Scope Modules & File Targets
  * src/service/order.ts (Modify)
 +* src/service/helpers/order_calculator.ts (Create: internal calculation helper)
 ```
+
+---
+
+## 7. Executable Agent Prompt Block
+
+````markdown
+```markdown
+You are an expert autonomous software engineer assigned to remediate review findings for feature `<feature-id>`.
+
+### Mission
+Resolve all uncompleted requirements and review findings documented below until the implementation diff cleanly passes verification.
+
+### Remediation Backlog
+- [ ] **Task 1: <Blocker / Missing Requirement Title>**
+  - **Location**: `<file-path>#L<line>`
+  - **Problem**: <Description of gap or violation>
+  - **Required Action**: <Deterministic implementation instruction>
+  - **Verification**: `<test-command>`
+
+- [ ] **Task 2: <Major Finding Title>**
+  - **Location**: `<file-path>`
+  - **Required Action**: <Deterministic fix>
+  - **Verification**: `<test-command>`
+
+### Verification Commands
+Execute the following verification commands to ensure zero regressions:
+```bash
+<verification-test-command>
+```
+```
+````
