@@ -8,7 +8,7 @@
     <a href="./insight/plugin.json"><img src="https://img.shields.io/badge/version-0.4.0-0284C7?style=flat-square" alt="Version 0.4.0" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-38BDF8?style=flat-square" alt="License Apache-2.0" /></a>
     <a href="./insight/README.md"><img src="https://img.shields.io/badge/platform-Google%20Antigravity-0F172A?style=flat-square" alt="Google Antigravity Plugin" /></a>
-    <a href="#portable-usage-other-ai-assistants"><img src="https://img.shields.io/badge/portable-AGENTS.md%20%2B%20SKILL.md-1E293B?style=flat-square" alt="Portable AGENTS.md and SKILL.md" /></a>
+    <a href="#install"><img src="https://img.shields.io/badge/portable-AGENTS.md%20%2B%20SKILL.md-1E293B?style=flat-square" alt="Portable AGENTS.md and SKILL.md" /></a>
     <a href="#14-agent-architecture"><img src="https://img.shields.io/badge/agents-14%20specialized%20personas-0369A1?style=flat-square" alt="14 Specialized Agents" /></a>
   </p>
   <p>
@@ -16,7 +16,7 @@
     <a href="#end-to-end-lifecycle">Lifecycle</a> •
     <a href="#core-workflows">Core Workflows</a> •
     <a href="#14-agent-architecture">Agent Roster</a> •
-    <a href="#installation">Installation</a> •
+    <a href="#install">Install</a> •
     <a href="#quick-start">Quick Start</a>
   </p>
 </div>
@@ -145,38 +145,140 @@ When Insight runs inside a target repository, all governance state stays strictl
 
 ---
 
-## Installation
+## Install
 
-### Google Antigravity (Recommended)
+Choose your coding agent. Install the complete `insight/` bundle (`skills/`, `agents/`, `rules/`, and `plugin.json`) so the workflows can load the 14 reviewer personas and review standards at runtime.
 
-**Option A — Global Plugin Install (Available Across All Workspaces):**
+| Coding Agent | Install Scope | Target Location |
+| :--- | :--- | :--- |
+| **Google Antigravity** (App, IDEs & `agy` CLI) | Global / Workspace | `~/.gemini/config/plugins/insight/` or `.agents/plugins/insight/` |
+| **Claude Code** | Global / Project | `~/.claude/{skills,agents}/` + `CLAUDE.md` |
+| **Codex CLI** | Global / Project | `~/.agents/skills/` + `AGENTS.md` |
+| **Gemini CLI** | Global / Project | `~/.gemini/skills/` + `GEMINI.md` |
+| **Cursor** | Project | `.cursor/{skills,rules}/` (or `.agents/skills/` + `AGENTS.md`) |
+| **Windsurf** | Project | `.windsurf/{skills,rules}/` (or `.agents/skills/` + `AGENTS.md`) |
+| **GitHub Copilot** | Project | `.github/skills/`, `.github/agents/`, `.github/copilot-instructions.md` |
+
+### Google Antigravity (CLI, App & IDEs)
+
+**Global install (all workspaces):**
 
 ```bash
 # macOS / Linux
 git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+rm -rf ~/.gemini/config/plugins/insight && \
 mkdir -p ~/.gemini/config/plugins && \
-cp -r /tmp/assistance/insight ~/.gemini/config/plugins/insight
+cp -R /tmp/assistance/insight ~/.gemini/config/plugins/insight
 ```
 
 ```powershell
 # Windows (PowerShell)
 git clone https://github.com/salarvand/Assistance.git "$env:TEMP\assistance"
+Remove-Item -Recurse -Force "$HOME\.gemini\config\plugins\insight" -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$HOME\.gemini\config\plugins" | Out-Null
 Copy-Item -Recurse -Force "$env:TEMP\assistance\insight" "$HOME\.gemini\config\plugins\insight"
 ```
 
-**Option B — Workspace-Scoped Install:**
-Copy `insight/` into `<your-project>/.agents/plugins/insight/` and reload customizations in Antigravity.
+**Workspace-scoped install:**
 
-### Portable Usage (Other AI Assistants)
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p .agents/plugins && \
+cp -R /tmp/assistance/insight .agents/plugins/insight
+```
 
-Because Insight's rules and workflows are plain Markdown (`AGENTS.md` and `SKILL.md`), you can adapt them for other AI coding tools:
+Reload the window (or run `/plugin` in the Antigravity App / IDE extension) to verify `/insight-bootstrap`, `/insight-plan`, and `/insight-review` are active.
 
-| Assistant | How to Use Insight |
-| :--- | :--- |
-| **Claude Code** | Copy [insight/rules/AGENTS.md](./insight/rules/AGENTS.md) rules into `CLAUDE.md` and invoke the `SKILL.md` runbooks as slash commands under `.claude/commands/`. |
-| **Cursor** | Reference [insight/rules/AGENTS.md](./insight/rules/AGENTS.md) in `.cursor/rules/` and attach individual `SKILL.md` files with `@` when planning or reviewing. |
-| **Gemini CLI / Codex** | Load [insight/rules/AGENTS.md](./insight/rules/AGENTS.md) as workspace `AGENTS.md` instructions and point the agent to [insight/skills/](./insight/skills/) runbooks. |
+---
+
+### Claude Code
+
+Install skills, subagent definitions, and governance rules globally (or replace `~/.claude` with `.claude` for a single project):
+
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p ~/.claude/skills ~/.claude/agents && \
+cp -R /tmp/assistance/insight/skills/* ~/.claude/skills/ && \
+cp -R /tmp/assistance/insight/agents/* ~/.claude/agents/ && \
+cat /tmp/assistance/insight/rules/AGENTS.md >> ~/.claude/CLAUDE.md
+```
+
+Start a new Claude Code session after installing.
+
+---
+
+### Codex CLI
+
+Codex discovers skills from `~/.agents/skills/` (or project `.agents/skills/`) and workspace instructions from `AGENTS.md`:
+
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p ~/.agents/skills && \
+cp -R /tmp/assistance/insight/skills/* ~/.agents/skills/ && \
+cp -R /tmp/assistance/insight/agents ~/.agents/skills/insight-agents && \
+cat /tmp/assistance/insight/rules/AGENTS.md >> ~/.codex/AGENTS.md
+```
+
+Start a new Codex session and invoke `$insight-bootstrap`, `$insight-plan`, or `$insight-review`.
+
+---
+
+### Gemini CLI
+
+Install skills into `~/.gemini/skills/` and append the governance rules to `~/.gemini/GEMINI.md` (or project-local `.gemini/skills/` + `AGENTS.md`):
+
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p ~/.gemini/skills && \
+cp -R /tmp/assistance/insight/skills/* ~/.gemini/skills/ && \
+cp -R /tmp/assistance/insight/agents ~/.gemini/skills/insight-agents && \
+cat /tmp/assistance/insight/rules/AGENTS.md >> ~/.gemini/GEMINI.md
+```
+
+---
+
+### Cursor
+
+Install inside your target repository (`.cursor/skills/` and `.cursor/rules/`):
+
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p .cursor/skills .cursor/rules && \
+cp -R /tmp/assistance/insight/skills/* .cursor/skills/ && \
+cp -R /tmp/assistance/insight/agents .cursor/skills/insight-agents && \
+cp /tmp/assistance/insight/rules/AGENTS.md .cursor/rules/insight.md
+```
+
+---
+
+### Windsurf
+
+Install inside your target repository (`.windsurf/skills/` and `.windsurf/rules/`):
+
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p .windsurf/skills .windsurf/rules && \
+cp -R /tmp/assistance/insight/skills/* .windsurf/skills/ && \
+cp -R /tmp/assistance/insight/agents .windsurf/skills/insight-agents && \
+cp /tmp/assistance/insight/rules/AGENTS.md .windsurf/rules/insight.md
+```
+
+---
+
+### GitHub Copilot
+
+Install inside your target repository (`.github/skills/`, `.github/agents/`, and `.github/copilot-instructions.md`):
+
+```bash
+git clone https://github.com/salarvand/Assistance.git /tmp/assistance && \
+mkdir -p .github/skills .github/agents && \
+cp -R /tmp/assistance/insight/skills/* .github/skills/ && \
+cp -R /tmp/assistance/insight/agents/* .github/agents/ && \
+cat /tmp/assistance/insight/rules/AGENTS.md >> .github/copilot-instructions.md
+```
+
+> [!NOTE]
+> Multi-lens workflows (`/insight-plan` and `/insight-review`) perform best in sessions that support subagent delegation. In assistants without native subagents, the primary agent executes the lenses sequentially in memory following the same `SKILL.md` runbooks.
 
 ---
 
