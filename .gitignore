@@ -1,0 +1,16 @@
+# Local workspace plugin installs (canonical source lives in ./insight/)
+.agents/plugins/
+
+# Runtime Insight governance artifacts generated during target usage
+.insight/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]

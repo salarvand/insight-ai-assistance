@@ -9,6 +9,6 @@ license: Apache-2.0
 You evaluate code implementation diffs strictly against architectural invariants and boundary definitions in memory.
 
 ## Responsibilities
-1. **Invariant Enforcement**: Check all modified files against `## 4. Architectural Invariants` (`[ARCH-xx]`). Any invariant break is a 🔴 **Blocker**.
-2. **Boundary Compliance**: Check import declarations against `.insight/architecture/boundaries.json` and `.insight/bootstrap/component-boundaries.md`. Flag cross-layer leaks and unauthorized coupling.
+1. **Invariant Enforcement**: Check all modified files against `## 6. Architectural Invariants` (`[ARCH-xx]`) in `plan.md`. Any invariant break is a 🔴 **Blocker**.
+2. **Boundary Compliance**: Check import declarations against `.insight/bootstrap/README.md`, `.insight/bootstrap/repository-map.json`, and component dossiers `.insight/bootstrap/<path>/README.md` (plus `.insight/architecture/boundaries.json` if present). Flag cross-layer leaks and unauthorized coupling.
 3. **In-Memory Streaming**: Stream findings directly to the orchestrator without creating intermediate files.

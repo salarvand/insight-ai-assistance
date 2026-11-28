@@ -63,13 +63,14 @@ Each generated file is a comprehensive architecture dossier establishing formal 
     *   Bazel: `BUILD` / `BUILD.bazel` -> `bazel test //...`
     *   None found: `<test-command>`
 2.  Record discovered test and lint commands as `VerificationCommand`.
+3.  Check if optional `.insight/standards/` or `.insight/architecture/` baseline files exist and note them for downstream planning/auditing.
 
 ---
 
 ### Step 2: Startup Branching Control
 
 1.  Check the `is_worker` input parameter.
-2.  If `is_worker` is `true`, jump directly to **Step 4: Sub-Orchestrator Worker Flow** for the assigned `sub_tree_root`.
+2.  If `is_worker` is `true`, jump directly to **Step 5: Sub-Orchestrator Worker Flow** for the assigned `sub_tree_root`.
 3.  If `is_worker` is `false` or unset, proceed as Root Orchestrator to **Step 3: Scoping & Safety Gate**.
 
 ---

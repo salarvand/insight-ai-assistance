@@ -4,7 +4,13 @@
   "description": "Autonomous code governance platform with specification-grounded plan synthesis, comprehensive architecture bootstrapping, and single-report diff-to-plan audit. Provides /insight-bootstrap to mirror architecture dossiers under .insight/bootstrap/, /insight-plan for spec-to-plan workflows, and /insight-review for code diff divergence audits.",
   "version": "0.4.0",
   "author": {
-    "name": "salarvand"
+    "name": "salarvand",
+    "url": "https://github.com/salarvand"
+  },
+  "homepage": "https://github.com/salarvand/Assistance#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/salarvand/Assistance.git"
   },
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

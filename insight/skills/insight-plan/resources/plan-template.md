@@ -1,8 +1,9 @@
 # Feature Implementation Plan: <Feature Title>
 
 * **Feature ID**: `<feature-id>`
-* **Status**: `Draft` | `Approved`
+* **Status**: `Draft` | `Pending Approval` | `Approved` | `Superseded`
 * **Author / Approver**: `<author-handle>`
+* **Git Commit Base**: `<base-commit-sha>`
 * **Last Updated**: `<iso-8601-timestamp>`
 * **Specification Source**: `<doc-path-or-jira-key>`
 
@@ -32,20 +33,24 @@
 * **[ARCH-02]**: <Boundary rule, e.g. layer encapsulation>
 
 ## 7. Multi-Lens Pre-Validation Verdicts
-| Lens | Status | Findings / Remediation |
-| :--- | :--- | :--- |
-| **Implementation Readiness** | PASSED | Concrete file targets and test commands verified |
-| **Codebase Details** | PASSED | Module boundaries and existing symbols verified |
-| **Structural Design** | PASSED | Layer encapsulation and invariants respected |
+| Lens | Agent | Status | Findings / Remediation |
+| :--- | :--- | :--- | :--- |
+| **Zoom-Out & Simplicity** | `insight-zoom-out-reviewer` | PASSED | YAGNI, reuse, and TRIZ trade-offs verified |
+| **Comprehension** | `insight-comprehension-reviewer` | PASSED | Self-containment and terminology clarity verified |
+| **Design Critique** | `insight-design-critic` | PASSED | SOLID boundaries, state machines, and security verified |
+| **Implementation Readiness** | `insight-readiness-reviewer` | PASSED | Concrete file targets, phasing, and test commands verified |
+| **Structural Layout** | `insight-structural-reviewer` | PASSED | Heading symmetry, schemas, and Mermaid syntax verified |
+| **Technical Style** | `insight-style-reviewer` | PASSED | Precision, consistent naming, and zero fluff verified |
 
 ## 8. Verification & Test Plan
 * **Unit Tests**: `<test-path>` verifying `<criteria>`
 * **Integration Tests**: `<test-command>`
 
 ## 9. Approval & Sign-Off Record
-* **Sign-Off Status**: `Approved`
+* **Sign-Off Status**: `Draft` | `Pending Approval` | `Approved` | `Superseded`
 * **Approved By**: `<approver>`
-* **Approval Date**: `<iso-8601-timestamp>`
+* **Approved At**: `<iso-8601-timestamp>`
+* **Git Commit Base**: `<base-commit-sha>`
 
 ---
 

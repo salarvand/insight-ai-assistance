@@ -1,5 +1,6 @@
 ---
 name: insight-plan
+license: Apache-2.0
 description: >-
   Synthesize a grounded implementation plan from specifications, Jira tickets, or doc folders.
   Executes interactive scope grilling, automatic architecture bootstrapping, multi-lens
@@ -47,27 +48,31 @@ Use this skill when the user runs `/insight-plan` or requests an implementation 
 ### 4. Confidence-Gated Alignment Probing
 - Assess alignment confidence ($0 \le S \le 100$) between external requirements and existing architecture.
 - If ambiguous requirements, conflicting contracts, or high blast-radius changes are detected ($S < 90$), use the `ask_question` tool to walk down architectural decisions sequentially before drafting.
+- For high-ambiguity or cross-cutting architectural trade-offs, optionally structure an in-memory ideation pass using [concepts-brief-template.md](./resources/concepts-brief-template.md) before drafting `plan.md`.
 
 ### 5. Multi-Lens Pre-Validation Audit
-- Evaluate the plan in-memory across 3 evaluation lenses:
-  - **Implementation Readiness**: Verify concrete file targets, prerequisite migrations, test commands.
-  - **Codebase Details**: Check symbol existence, function signatures, module boundaries against bootstrap dossiers.
-  - **Structural Design**: Audit layer encapsulation, dependency direction, and architectural invariants.
-- Synthesize pre-validation findings (Blockers, Majors, Nits) for direct inclusion into `plan.md`.
+- Evaluate the draft plan in-memory (producing zero intermediate `.md` files) across all 6 pre-validation reviewer lenses:
+  1. **Zoom-Out & Simplicity (`insight-zoom-out-reviewer`)**: Audit YAGNI, root-problem alignment, ecosystem reuse, and TRIZ contradictions against [zoom-out-standard.md](../insight-review/resources/review-standards/zoom-out-standard.md).
+  2. **Comprehension (`insight-comprehension-reviewer`)**: Audit self-containment, undefined terms, and vague claims against [comprehension-standard.md](../insight-review/resources/review-standards/comprehension-standard.md).
+  3. **Design Critique (`insight-design-critic`)**: Audit SOLID boundaries, state machine completeness, security/secrets, and resource budgets against [feature-spec-standard.md](../insight-review/resources/review-standards/feature-spec-standard.md).
+  4. **Implementation Readiness (`insight-readiness-reviewer`)**: Audit concrete file targets, topological phasing, symbol compatibility, and deterministic test commands against [implementation-readiness-standard.md](../insight-review/resources/review-standards/implementation-readiness-standard.md).
+  5. **Structural Layout (`insight-structural-reviewer`)**: Audit heading hierarchy, schema/code-block validity, Mermaid syntax, and [plan-template.md](./resources/plan-template.md) compliance.
+  6. **Technical Style (`insight-style-reviewer`)**: Audit precision, terminology consistency, fluff removal, and acronym discipline.
+- Synthesize pre-validation findings (`🔴 Blocker`, `🟡 Major`, `🟢 Nit`) directly into `## 7. Multi-Lens Pre-Validation Verdicts` of `plan.md`. Resolve any `🔴 Blocker` before marking status `Approved`.
 
 ### 6. Single Comprehensive `plan.md` Sealing
-- Compile everything into strictly **ONE** file: `.insight/features/<feature-id>/plan.md`.
+- Compile everything via `insight-plan-synthesizer` into strictly **ONE** file: `.insight/features/<feature-id>/plan.md`.
 - **Zero Sidecar Files**: Do NOT emit separate `manifest.json`, `pre-validation.json`, or `spec.md`.
 - **Zero YAML Frontmatter**: Store all metadata and approval tracking exclusively in Markdown sections using [plan-template.md](./resources/plan-template.md).
-- Ensure explicit sections:
-  1. **Feature Metadata & Status**: Feature ID, Status (`Draft` / `Approved`), Author, Timestamp.
-  2. **Executive Summary & Ingested Spec**: Normalized requirements and background context.
-  3. **Requirements Matrix**: Mapped `[REQ-xx]` items.
-  4. **Codebase Grounding & Architecture Invariants**: Mandatory `[ARCH-xx]` rules grounded in bootstrap dossiers.
-  5. **In-Scope Modules & File Targets**: Concrete paths demarcated with `(Create)` or `(Modify)`.
-  6. **Explicit Out-of-Scope (Scope Guard)**: Prevent scope creep.
-  7. **Multi-Lens Pre-Validation Verdicts**: Embedded audit table and blocker status.
+- Ensure the header metadata block (`Feature ID`, `Status`: `Draft` | `Pending Approval` | `Approved` | `Superseded`, `Author / Approver`, `Git Commit Base`, `Last Updated`, `Specification Source`) and all 10 numbered sections match [plan-template.md](./resources/plan-template.md):
+  1. **Executive Summary & Raw Requirements**: Normalized requirements and background context.
+  2. **Requirements Matrix**: Mapped `[REQ-xx]` atomic requirements.
+  3. **Architecture Grounding & Bootstrap Insights**: Boundaries and reusable services from `.insight/bootstrap/`.
+  4. **In-Scope Modules & File Targets**: Concrete paths demarcated with `(Create)` or `(Modify)`.
+  5. **Explicit Out-of-Scope (Scope Guard)**: Prevent scope creep.
+  6. **Architectural Invariants**: Mandatory `[ARCH-xx]` rules grounded in bootstrap dossiers.
+  7. **Multi-Lens Pre-Validation Verdicts**: Embedded 6-lens audit table and blocker status.
   8. **Verification & Test Plan**: Unit test commands and integration test scenarios.
-  9. **Approval & Sign-Off Record**: Sign-off table with approver, date, and status.
+  9. **Approval & Sign-Off Record**: Sign-off metadata (`Approved By`, `Approval Date`, `Git Commit Base`, `Sign-Off Status`).
   10. **Executable Agent Prompt Block**: A self-contained fenced code block (` ```markdown ... ``` `) containing complete persona, context, targets, requirements checklist, and step-by-step implementation instructions for an autonomous coding agent to begin execution immediately.
-- Present a concise completion summary indicating the plan is sealed and ready for feature implementation.
+- Present a concise completion summary with a clickable link to `plan.md` indicating the plan is sealed and ready for feature implementation.
